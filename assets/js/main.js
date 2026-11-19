@@ -197,3 +197,56 @@ if (filters) {
     }, { passive: true });
   }
 }
+
+const motionPreference = matchMedia('(prefers-reduced-motion: no-preference)');
+if (motionPreference.matches && 'IntersectionObserver' in window) {
+  const revealOnScroll = [
+    '.reveal:not(.hero-copy, h1)',
+    '.home-film-heading',
+    '.about-story-photo',
+    '.about-story-copy',
+    '.creative-directions > a',
+    '.music-visuals > div',
+    '.music-artists .artist-card',
+    '.film-title',
+    '.service-detail > h2',
+    '.process-section > h2',
+    '.faq-section > h2',
+    '.beat-catalog .section-caption',
+    '.client-access-copy',
+    '.client-process > div',
+    '.page-cta > h2',
+  ];
+
+  function reveal(element) {
+    if (!motionPreference.matches || element.matches(':focus-within')) return;
+    const finish = event => {
+      if (event.target !== element || event.animationName !== 'eightb-reveal') return;
+      element.classList.remove('is-revealing');
+      element.removeEventListener('animationend', finish);
+      element.removeEventListener('animationcancel', finish);
+    };
+    element.addEventListener('animationend', finish);
+    element.addEventListener('animationcancel', finish);
+    element.classList.add('is-revealing');
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      reveal(target);
+    }
+  }, { threshold: 0.08 });
+
+  const title = document.querySelector('main h1');
+  if (title && !location.hash && window.scrollY === 0) {
+    reveal(title);
+  }
+
+  for (const element of document.querySelectorAll(revealOnScroll.join(', '))) {
+    if (element.getBoundingClientRect().top >= window.innerHeight) {
+      observer.observe(element);
+    }
+  }
+}
