@@ -181,7 +181,7 @@
         </div>
       </div>
 
-      <form class="booking-form" action="https://formsubmit.co/booking@8bproduction.com" method="POST">
+      <form class="booking-form" action="https://formsubmit.co/booking@8bproduction.com" method="POST" data-booking-inquiry>
         <input type="hidden" name="_subject" value="New 8B Production Booking Inquiry">
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_template" value="table">
@@ -254,9 +254,10 @@
         </div>
 
         <div class="form-bottom">
-          <p>Prefer email? <a href="mailto:booking@8bproduction.com">booking@8bproduction.com</a></p>
+          <p><a data-booking-email href="mailto:booking@8bproduction.com?subject=New%208B%20Production%20Booking%20Inquiry">Email us directly</a> at booking@8bproduction.com.</p>
           <button class="btn btn-light" type="submit">Send Booking Inquiry</button>
         </div>
+        <p role="status" aria-live="polite"></p>
       </form>
     </section>
   </main>
@@ -268,5 +269,6 @@
 
   <script src="assets/js/main.js?v=motion-1"></script>
   <script src="assets/js/home.js?v=1" defer></script>
+  <script src="assets/js/booking-inquiry.js?v=1" defer></script>
 </body>
 </html>
