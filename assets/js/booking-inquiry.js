@@ -33,19 +33,13 @@ document.querySelectorAll('form[data-booking-inquiry]').forEach((form) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-      const endpoint = new URL(form.action);
-      endpoint.pathname = '/ajax' + endpoint.pathname;
-      const response = await fetch(endpoint, {
+      const response = await fetch(form.action, {
         method: 'POST',
         headers: { Accept: 'application/json' },
-        body: new URLSearchParams(data),
+        body: data,
         signal: controller.signal
       });
       if (!response.ok) throw new Error('Booking endpoint unavailable');
-      const result = await response.json();
-      if (result.success !== true && result.success !== 'true') {
-        throw new Error('Form provider did not accept the inquiry');
-      }
       form.reset();
       email.href = 'mailto:booking@8bproduction.com?subject=' + encodeURIComponent(subject);
       status.textContent = 'Your inquiry was submitted. We’ll follow up by email.';
