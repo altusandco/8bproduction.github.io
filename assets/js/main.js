@@ -4,7 +4,10 @@ const nav = document.querySelector('.nav');
 const submenus = {
   'portfolio.html': [
     ['Portraits & Creative', 'portfolio.html?category=portraits#portfolio-work'],
-    ['Fashion & Events', 'portfolio.html?category=fashion#portfolio-work'],
+    ['Runway & Fashion Shows', 'portfolio.html?category=fashion#portfolio-work'],
+    ['Fashion Editorial', 'portfolio.html?category=editorial#portfolio-work'],
+    ['Automotive', 'portfolio.html?category=automotive#portfolio-work'],
+    ['Events', 'portfolio.html?category=events#portfolio-work'],
     ['Professional & Groups', 'portfolio.html?category=professional#portfolio-work'],
   ],
   'videos.html': [
@@ -140,19 +143,45 @@ const filters = document.querySelector('.filters');
 if (filters) {
   filters.hidden = false;
   const items = [...document.querySelectorAll('.portfolio-item')];
+  const sections = [...document.querySelectorAll('.portfolio-collection')];
+  const buttons = [...filters.querySelectorAll('[data-filter]')];
   function filter(category) {
-    if (!['all', 'portraits', 'fashion', 'professional'].includes(category)) category = 'all';
-    filters.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    items.forEach(item => { item.hidden = category !== 'all' && item.dataset.category !== category; });
-    document.querySelector('#photo-count').textContent = `${items.filter(item => !item.hidden).length} photographs`;
+    if (!buttons.some(button => button.dataset.filter === category)) category = 'all';
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
+    sections.forEach(section => { section.hidden = category !== 'all' && section.dataset.category !== category; });
+    const count = items.filter(item => category === 'all' || item.dataset.category === category).length;
+    document.querySelector('#photo-count').textContent = `${count} photograph${count === 1 ? '' : 's'}`;
   }
-  filters.addEventListener('click', event => { const button = event.target.closest('button'); if (!button) return; filter(button.dataset.filter); const url = new URL(location.href); url.searchParams.set('category', button.dataset.filter); history.replaceState(null, '', url); });
-  filter(new URLSearchParams(location.search).get('category') || 'all');
+  function updateFromUrl() {
+    filter(new URLSearchParams(location.search).get('category') || 'all');
+  }
+  function selectCategory(category) {
+    const url = new URL(location.href);
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    if (url.href !== location.href) history.pushState(null, '', url);
+    filter(category);
+  }
+  filters.addEventListener('click', event => {
+    const button = event.target.closest('[data-filter]');
+    if (button) selectCategory(button.dataset.filter);
+  });
+  document.querySelector('.portfolio-index').addEventListener('click', event => {
+    const link = event.target.closest('[data-collection-link]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    selectCategory(link.dataset.collectionLink);
+    const destination = document.querySelector('#portfolio-work');
+    destination.focus({ preventScroll: true });
+    destination.scrollIntoView();
+  });
+  window.addEventListener('popstate', updateFromUrl);
+  updateFromUrl();
   const dialog = document.querySelector('.lightbox');
   if (dialog && typeof dialog.showModal === 'function') {
     let currentLink;
     let touchStart;
-    const visibleLinks = () => items.filter(item => !item.hidden).map(item => item.querySelector('.photo-link'));
+    const visibleLinks = () => items.filter(item => !item.closest('.portfolio-collection').hidden && (!currentLink || item.dataset.category === currentLink.closest('.portfolio-item').dataset.category)).map(item => item.querySelector('.photo-link'));
     function showPhoto(link) {
       currentLink = link;
       const links = visibleLinks();
@@ -184,7 +213,7 @@ if (filters) {
         stepPhoto(event.key === 'ArrowRight' ? 1 : -1);
       }
     });
-    dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
+    dialog.addEventListener('close', () => { document.body.style.overflow = ''; currentLink?.focus(); });
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     const stage = dialog.querySelector('.lightbox-stage');
     stage.addEventListener('touchstart', event => { touchStart = event.touches.length === 1 ? [event.touches[0].clientX, event.touches[0].clientY] : null; }, { passive: true });
