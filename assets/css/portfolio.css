@@ -72,3 +72,14 @@
 @media (max-width: 450px) {
   .portfolio-collection .portfolio-grid { grid-template-columns: 1fr; }
 }
+
+/* Favor faces in collection covers and selected vertical portrait thumbnails. */
+.portfolio-category-link[data-collection-link="fashion"] img { object-position: 50% 15%; }
+.portfolio-category-link[data-collection-link="editorial"] img { object-position: 50% 20%; }
+.portfolio-category-link[data-collection-link="portraits"] img { object-position: 50% 14%; }
+.portfolio-category-link[data-collection-link="professional"] img { object-position: 50% 17%; }
+.portfolio-collection .face-focus .photo-link img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
